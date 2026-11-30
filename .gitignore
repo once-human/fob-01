@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+tools/revD.json
+tools/fob-01-revD-template.pdf
+.vercel
