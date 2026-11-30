@@ -2,7 +2,7 @@
 
 1  Case            the empty case
 2  Case + watch    the watch inside, eyes on
-3  Layers          every layer pulled apart in build order, watch in its gap
+3  Parts           the three printed parts pulled apart, watch between them
 4  Back            flips it to the TAP mark, serial and revision
 
 Everything is driven by three numbers on the "FOB-01" empty (explode, watch, back),
@@ -65,7 +65,7 @@ class FOB_OT_view(bpy.types.Operator):
     view: bpy.props.EnumProperty(items=[
         ("case", "Case", "The case on its own"),
         ("watch", "Case + watch", "The watch inside, eyes on"),
-        ("layers", "Layers", "Every layer pulled apart in build order"),
+        ("layers", "Parts", "The three printed parts pulled apart, watch between them"),
         ("back", "Back", "Flip to the back"),
     ])
 
@@ -91,7 +91,7 @@ class FOB_PT_panel(bpy.types.Panel):
         col = lay.column(align=True)
         col.scale_y = 1.6
         for key, label in (("case", "1  Case"), ("watch", "2  Case + watch"),
-                           ("layers", "3  Layers"), ("back", "4  Back")):
+                           ("layers", "3  Parts"), ("back", "4  Back")):
             col.operator("fob.view", text=label).view = key
         lay.separator()
         row = lay.row(align=True)

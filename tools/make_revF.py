@@ -84,7 +84,10 @@ def body_layer(inset):
 L = []
 def add(n, t, mat, g, note=""): L.append(dict(name=n, t=t, mat=mat, g=g, note=note))
 ring = lambda g: g.difference(pocket)
-def wall(inset=0.0, ring_ymax="none", ridges=False, D=0, yp=0.0, key=False, recess=False):
+# thumb dish per layer: (depth D, peak height yp). The peak climbs 0 -> 4 mm from back to front.
+DISH = {"L3": (0.5, 0.0), "L4": (1.5, 0.0), "L5": (2.0, 0.0), "L6": (1.4, 1.0), "L7": (2.0, 2.0), "L8": (1.6, 3.0),
+        "L9": (1.8, 3.6), "L10": (1.6, 3.8), "L11": (1.4, 4.0)}
+def wall(inset=0.0, ring_ymax="none", D=0, yp=0.0, ridges=False, key=False, recess=False):
     base = body_layer(inset)
     if ring_ymax == "full": g = with_ring(base)
     elif ring_ymax == "none": g = base
@@ -96,17 +99,17 @@ def wall(inset=0.0, ring_ymax="none", ridges=False, D=0, yp=0.0, key=False, rece
     return g
 add("L1", CARD, "char_card", with_ring(body_layer(1.0)), "back face · TAP mark over the tag · soft edge")
 add("L2", CARD, "char_card", with_ring(body_layer(0.5)).difference(nfc_well), "26 mm NFC tag well · edge step")
-add("L3", BOARD, "char_board", wall(0, "full", D=0.5, yp=0), "wall + ring · closes the button window from behind · dish tail 0.5")
-add("L4", BOARD, "char_board", wall(0, "full", ridges=True, D=1.5, yp=0), "wall + ring · grip ridges · dish 1.5")
+add("L3", BOARD, "char_board", wall(0, "full", *DISH["L3"]), "wall + ring · closes the button window from behind · dish tail 0.5")
+add("L4", BOARD, "char_board", wall(0, "full", *DISH["L4"], ridges=True), "wall + ring · grip ridges · dish 1.5")
 L5_shape = with_ring(body, ymax=HOLE_C[1])
 add("SKIN_RING", CHART, "orange", with_ring(body).difference(L5_shape.buffer(0.01)).difference(body.buffer(0.01)), "orange chart on the L4 ring face")
-add("L5", BOARD, "char_board", wall(0, HOLE_C[1], D=2.0, yp=0, key=True), "wall + ring shoulder · button window · dish 2.0")
-add("L6", BOARD, "white_board", wall(0.6, T + 2.0, ridges=True, D=1.4, yp=1.0, key=True), "0.6 reveal at the colour split · button window · ridges · dish 2.0 incl. reveal")
-add("L7", BOARD, "white_board", wall(0, "none", D=2.0, yp=2.0, key=True), "dish 2.0 at the thumb tip · button window")
-add("L8", BOARD, "white_board", wall(0, "none", ridges=True, D=1.6, yp=3.0), "ridges · dish 1.6")
-add("L9", CARD, "white_card", wall(0.5, "none", D=1.8, yp=3.6), "closes the button window from the front · dish 1.8")
-add("L10", CARD, "white_card", wall(1.0, "none", D=1.6, yp=3.8), "front roll step · dish 1.6")
-add("L11", CARD, "front", body_layer(1.5).difference(window).difference(lens(1.4, 4.0, 1.5)), "front face · window · dish 1.4")
+add("L5", BOARD, "char_board", wall(0, HOLE_C[1], *DISH["L5"], key=True), "wall + ring shoulder · button window · dish 2.0")
+add("L6", BOARD, "white_board", wall(0.6, T + 2.0, *DISH["L6"], ridges=True, key=True), "0.6 reveal at the colour split · button window · ridges · dish 2.0 incl. reveal")
+add("L7", BOARD, "white_board", wall(0, "none", *DISH["L7"], key=True), "dish 2.0 at the thumb tip · button window")
+add("L8", BOARD, "white_board", wall(0, "none", *DISH["L8"], ridges=True), "ridges · dish 1.6")
+add("L9", CARD, "white_card", wall(0.5, "none", *DISH["L9"]), "closes the button window from the front · dish 1.8")
+add("L10", CARD, "white_card", wall(1.0, "none", *DISH["L10"]), "front roll step · dish 1.6")
+add("L11", CARD, "front", body_layer(1.5).difference(window).difference(lens(*DISH["L11"], 1.5)), "front face · window · dish 1.4")
 # the key: flange (2 cards) + cap (3 cards, top orange), cut as flat parts
 KEY_FLANGE = rrect(11.4, 9.0, 1.0)
 KEY_CAP = rrect(6.2, 5.2, 1.2)
@@ -165,6 +168,7 @@ json.dump({"layers": [dict(name=l["name"], t=l["t"], mat=l["mat"], z=l["z"], geo
            "win": [DISP_W+6, DISP_H+6, 6], "total": TOTAL, "size": [round(OUT_W, 1), round(OUT_H, 1), round(TOTAL, 1)],
            "btn_y": BTN_Y, "x1": X1, "checks": checks}, open("revF.json", "w"))
 
+byname_skin = next(l["g"] for l in L if l["name"] == "SKIN_RING")
 # ---- full-precision model data for the Blender build (blender/build_fob.py) ----
 def pj4(g):
     ps = list(g.geoms) if isinstance(g, MultiPolygon) else [g]
@@ -187,6 +191,10 @@ json.dump({"rev": "F",
                      "back_seen_from_behind": dict(tap_c=TAP_C, tap_r=TAP_R, tap_arc=TAP_ARC, tap_arc_pt=0.45,
                                                    tap_txt=TAP_TXT, tap_pt=6, sn_txt=SN_TXT, sn="SN 0001",
                                                    rev_txt=REV_TXT, rev="PROTO REV F", small_pt=4.5)},
+           "solids": {"full": pj4(full), "body": pj4(body), "shoulder": pj4(L5_shape), "above_ring": pj4(full.buffer(1.0, join_style=2).difference(L5_shape)), "rise": pj4(with_ring(body_layer(0.6), ymax=T + 2.0)),
+                      "skin": pj4(byname_skin), "skin_cap": pj4(byname_skin.buffer(-0.1, join_style=2)), "pocket": pj4(pocket), "window": pj4(window), "ridge": pj4(ridge_cut(0)),
+                      "nfc": pj4(nfc_well), "dish": {n: dict(D=d, yp=y, z=next(l["z"] for l in L if l["name"] == n),
+                                                          t=next(l["t"] for l in L if l["name"] == n)) for n, (d, y) in DISH.items()}},
            "checks": checks}, open("revF_model.json", "w"), indent=1)
 
 # ---- PDF ----

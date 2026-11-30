@@ -3,3 +3,4 @@ __pycache__/
 tools/rev*.json
 tools/fob-01-rev*-template.pdf
 .vercel
+*.blend1

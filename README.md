@@ -44,6 +44,16 @@ Then:
 
 Sheet 3 of the template has every dimension and the full stack order.
 
+**Or print the parts with the details already on them.** `site/print/fob-01-revF-print-set.pdf` is three A4 cut sheets, drawn like a working drawing: construction lines, dimensions, cut-order bubbles, waste hatched. Every part carries its own printed details, so nothing is drawn on by hand afterwards.
+
+| Sheet | Print on | Parts |
+|---|---|---|
+| 1 | off-white card | the front L11 with its screws, `FOB-01` and dish hairline, a spare L11, then L9 and L10 |
+| 2 | white card (the sheet prints its own charcoal) | the back cards L1 and L2 with the TAP mark, serial and revision, the orange ring skin, a stack section and the build steps |
+| 3 | plain paper, glued onto 2 mm board | the wall layers L3 to L8 |
+
+Print it at 100%, then check the 50 mm bar on each sheet. `tools/make_print_set.py` rebuilds it from the same geometry.
+
 ## Making it fit your watch
 
 The whole case is generated from a few numbers at the top of `tools/make_revF.py`:
@@ -67,7 +77,15 @@ You get a new `fob-01-revF-template.pdf`, a `revF.json` with every layer as geom
 
 ## The Blender model
 
-`blender/fob-01-revF.blend` is rev F in Blender (5.3), built straight from the generator's geometry. Every layer is the exact outline from `tools/make_revF.py`, extruded to its real thickness (1 unit = 1 mm). The pebble body, the ring and its gate, the thumb dish, the ridges, the button window, the NFC well, the two-tone layers, and the printed screws, `FOB-01`, hairline, TAP mark, serial and revision are all there. The watch sits inside in its cover, with its crown in the window and the eyes on screen.
+`blender/fob-01-revF.blend` is the 3D-printed FOB-01 in Blender (5.3). The paper build needs eleven layers because card and board only come flat. A printer doesn't have that limit, so the printed version is **three parts in three colours**:
+
+| Part | Colour | What it does |
+|---|---|---|
+| Back shell | charcoal | floor, ring and gate, shoulders, NFC well, the lower half of the dish and the grip grooves |
+| Front shell | off-white | the window lip, the upper walls, the rest of the dish, the 0.6 mm colour reveal |
+| Ring face | orange | a 0.8 mm inlay in the ring, where your finger hooks it |
+
+Every outline is the generator's exact one from `tools/make_revF.py` (1 unit = 1 mm). The thumb dish is one smooth surface through the paper version's steps. The outside edges are rounded (1 mm on the back, 1.5 mm on the front). The screws, `FOB-01`, TAP mark, serial and revision are printed on as decals. The watch sits inside in its cover, with its crown in the window and the eyes on screen. The eleven paper layers are kept in the excluded collection *Paper prototype* for comparison.
 
 Open it and press **Allow Execution** once if Blender asks. Then, in the 3D viewport (or the **FOB-01** tab in the N sidebar):
 
@@ -75,15 +93,21 @@ Open it and press **Allow Execution** once if Blender asks. Then, in the 3D view
 |---|---|
 | `1` | the case on its own |
 | `2` | case + watch, eyes on |
-| `3` | every layer pulled apart in build order, the watch in its gap |
+| `3` | the three parts pulled apart, the watch between them |
 | `4` | the back: TAP mark, serial, revision |
 | `Space` | a 12 s turntable orbit; the eyes blink and drift while it plays |
 
-The scene is set up for a 9:16 story (1080 × 1920, 30 fps): a paper backdrop sweep, softbox and rim lights, and a 100 mm camera that pulls back when the layers spread. Render with EEVEE, or switch to Cycles for the final.
+The scene is set up for a 9:16 story (1080 × 1920, 30 fps): a paper backdrop sweep, softbox and rim lights, and a 100 mm camera that pulls back when the parts spread. Render with EEVEE, or switch to Cycles for the final.
 
 **Change the size:** edit the numbers at the top of `tools/make_revF.py`, then run `blender/build.sh`. It regenerates the geometry and rebuilds the `.blend`.
 
-**3D-printed version:** the hidden collection *3D print · two halves (FDM)* splits the case at the colour line. The back half is L1 to L5 plus the ring face, in charcoal. The front half is L6 to L11, in off-white. The watch drops into the back half and the front frame closes over it, the same order as the paper build. Both are closed solids, also exported as `blender/print/*.stl` (the front half is face down for the bed). Still open for printing: how the halves join, and wall thicknesses tuned for FDM.
+**Printing it:** `blender/print/` has one STL per part, already laid flat for the bed: the back shell on its back, the front shell face down, the ring face flat. All three are closed solids. A few numbers changed for FDM at 0.2 mm layers:
+
+- **14.8 mm thick, not 14.0.** The floor is 1.2 mm so there's still 0.8 mm of plastic under the 0.4 mm NFC well, and the front lip is 0.8 mm (four layers) instead of three cards.
+- **The pocket stays 12.8 mm deep**, so the 13 mm watch cover still squeezes in by 0.2 mm and doesn't rattle.
+- **The ring face inlay is 0.1 mm smaller all round** than its recess, so it drops in with a dot of glue.
+
+The watch drops into the back shell and the front shell closes over it at the colour line, the same order as the paper build. Still open: how the two shells hold together (glue for now; a snap or two screws later), and a test print to check the fit.
 
 ## How it got here
 
@@ -114,16 +138,17 @@ The design review for rev F is on the preview page, point by point, with the ope
 site/
   index.html        live 3D where the browser can draw it, pre-rendered 360° views where it can't, plus the design review
   3d.html           the live WebGL model on its own
-  print/            cutting template, 3 A4 sheets
+  print/            cutting template, and the print set (3 A4 cut sheets with the details on the parts)
 blender/
   fob-01-revF.blend the Blender model, lit and set up for a 9:16 orbit
   build_fob.py      builds the .blend from tools/revF_model.json
   fob_controls.py   keys 1-4 and the FOB-01 sidebar tab (embedded in the .blend)
   build.sh          regenerate geometry + rebuild the .blend
-  print/            two STL halves for a 3D-printed version
+  print/            three STLs, one per printed part, laid flat for the bed
 tools/
   make_cut.py       the one-page A4 cut sheet
   make_revF.py      the geometry: layers, checks, template PDF, model data
+  make_print_set.py the print set PDF: cut sheets with the printed details on every part
   render_frames.py  renders the 360° frames for the preview
   build_site.py     builds the preview page from the model data and the frames
 ```
