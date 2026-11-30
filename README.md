@@ -26,7 +26,7 @@ Everything is cut by hand from printed templates: card, 2 mm mount board, and a 
 
 You need:
 
-- The A4 print set, `site/print/fob-01-revF-print-set.pdf`: sheet 1 (faces and card layers, already printed with the screws, name, tap mark and serial) on white card, sheet 2 (board layers, cut in half: top row onto charcoal board, bottom row onto white) on plain paper, and sheet 3, the general-arrangement drawing, to keep beside you. Or the plain cutting template, `site/print/fob-01-revF-template.pdf` at **100% / actual size**. Check that the 50 mm bar on the sheet really measures 50 mm.
+- The two A4 cut sheets, `site/print/fob-01-revF-cut-sheets.pdf`: sheet 1 (the card layers, with the front and back faces already printed) on white card, sheet 2 (the six board layers) on plain paper glued onto mount board, top row charcoal and bottom row white. Each sheet is laid out in stacking order. The labelled cutting template, `site/print/fob-01-revF-template.pdf`, has the same parts with names and dimensions. Print at **100% / actual size**. Check that the 50 mm bar on the sheet really measures 50 mm.
 - Charcoal card and off-white card, 250 to 300 gsm.
 - 2 mm mount board: three charcoal layers and three white.
 - A scrap of orange chart paper.
@@ -122,7 +122,7 @@ blender/
   build.sh          regenerate geometry + rebuild the .blend
   print/            two STL halves for a 3D-printed version
 tools/
-  make_print.py     the A4 print set in a technical-drawing style
+  make_cut.py       the two clean A4 cut sheets
   make_revF.py      the geometry: layers, checks, template PDF, model data
   render_frames.py  renders the 360° frames for the preview
   build_site.py     builds the preview page from the model data and the frames
