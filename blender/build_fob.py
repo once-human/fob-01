@@ -233,10 +233,27 @@ MAT["front"] = MAT["white_card"]
 INK = {k: plain(f"Print ink {k}", v, rough=0.55) for k, v in {
     "screw": "#d6d6d9", "screw_line": "#7a7b80", "fob": "#404040", "hairline": "#333333",
     "tap": "#cfcfd3", "tap_txt": "#e6e6e9", "small": "#a9aab0"}.items()}
-M_SILICONE = plain("Watch cover silicone", "#1f2024", rough=0.55)
-M_GLASS = plain("Watch glass (screen off = black)", "#050506", rough=0.04, coat=1.0)
+
+
+def silicone(name, hexcol):
+    """Soft-touch silicone: matte, a velvet sheen at grazing angles, a fine moulded grain."""
+    m, nt, bsdf = node_mat(name)
+    N, Lk = nt.nodes, nt.links
+    bsdf.inputs["Base Color"].default_value = lin(hexcol)
+    bsdf.inputs["Roughness"].default_value = 0.62
+    bsdf.inputs["Sheen Weight"].default_value = 0.35
+    bsdf.inputs["Sheen Roughness"].default_value = 0.4
+    bsdf.inputs["Sheen Tint"].default_value = lin("#8a8d96")
+    tc = N.new("ShaderNodeTexCoord")
+    nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 9.0; nz.inputs["Detail"].default_value = 8
+    Lk.new(tc.outputs["Object"], nz.inputs["Vector"])
+    bp = N.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.06; bp.inputs["Distance"].default_value = 0.01
+    Lk.new(nz.outputs["Fac"], bp.inputs["Height"]); Lk.new(bp.outputs["Normal"], bsdf.inputs["Normal"])
+    return m
+
+
+M_SILICONE = silicone("Watch cover silicone", "#1c1d21")
 M_CROWN = plain("Watch crown", "#34353b", rough=0.28, metal=0.85)
-M_EYES = plain("FOB OS eyes", "#ffffff", rough=0.4, emit=6.0)
 M_SWEEP = plain("Backdrop paper", "#cbc6bd", rough=0.95)
 
 def pla(name, hexcol, rough):
@@ -581,12 +598,13 @@ w_r = PK["r"] - (PK["w"] - W["w"]) / 2
 body_ob = mesh_object("watch · silicone cover", curve_mesh("watch cover", [rrect(W["w"], W["h"], w_r, n=24)], W["t"]), C_WATCH, watch,
                       mat=M_SILICONE)
 bev = body_ob.modifiers.new("soft silicone edge", "BEVEL")
-bev.width, bev.segments, bev.limit_method, bev.harden_normals = 1.1, 4, "ANGLE", True
-GL_T = 0.6
-glass = mesh_object("watch · glass", curve_mesh("watch glass", [rrect(W["w"] - 5, W["h"] - 5, 7, n=24)], GL_T), C_WATCH, watch,
-                    loc=(0, 0, W["t"] - GL_T + 0.05), mat=M_GLASS)
-gb = glass.modifiers.new("glass edge", "BEVEL")
-gb.width, gb.segments, gb.limit_method, gb.harden_normals = 0.3, 3, "ANGLE", True
+bev.width, bev.segments, bev.limit_method, bev.harden_normals, bev.profile = 1.8, 8, "ANGLE", True, 0.6
+GL_T = 0.8
+GLASS_Z = W["t"] - GL_T + 0.05
+glass = mesh_object("watch · glass + AMOLED", curve_mesh("watch glass", [rrect(W["w"] - 5, W["h"] - 5, 7, n=32)], GL_T), C_WATCH,
+                    watch, loc=(0, 0, GLASS_Z))
+gb = glass.modifiers.new("2.5D glass edge", "BEVEL")
+gb.width, gb.segments, gb.limit_method, gb.harden_normals, gb.profile = 0.55, 10, "ANGLE", True, 0.5
 CR_R, CR_L, CR_X = 1.7, 2.4, W["w"] / 2 + 0.7
 bm = bmesh.new()
 n = 96
@@ -606,13 +624,82 @@ PX = W["sw"] / 368.0
 eyes = empty("eyes", C_WATCH, watch, loc=(0, 0, W["t"] + 0.07), size=3)
 add_driver(eyes, "location", 0, f"{14 * PX:.4f}*sin(frame*2*pi/{FPS * 6})", rig, {})
 add_driver(eyes, "location", 1, f"{-6 * PX:.4f}*cos(frame*2*pi/{FPS * ORBIT_S})", rig, {})
-eye_me = curve_mesh("eye", [rrect(80 * PX, 150 * PX, 40 * PX - 1e-3, n=16)])
+blink = f"(max(8/150, abs(cos(fmod(frame, {FPS * 4})/{FPS * 0.17:.3f}*pi))) if fmod(frame, {FPS * 4}) < {FPS * 0.17:.3f} else 1)"
+add_driver(eyes, "scale", 1, blink, rig, {})
+
+
+def screen_material():
+    """The watch face as one surface: black ink border, the AMOLED panel under it, the two eyes lit in the panel,
+    all under a glossy glass coat with a faint smudge in its roughness. The eyes follow the "eyes" empty, so its
+    drift and blink drivers move the pixels, not geometry."""
+    m, nt, bsdf = node_mat("Watch face · glass over AMOLED")
+    N, Lk = nt.nodes, nt.links
+
+    def math_(op, a, b=None):
+        n_ = N.new("ShaderNodeMath"); n_.operation = op
+        for i, v in enumerate((a, b)):
+            if v is None:
+                continue
+            Lk.new(v, n_.inputs[i]) if not isinstance(v, (int, float)) else setattr(n_.inputs[i], "default_value", v)
+        return n_.outputs[0]
+
+    def vmath(op, a, b=None):
+        n_ = N.new("ShaderNodeVectorMath"); n_.operation = op
+        for i, v in enumerate((a, b)):
+            if v is None:
+                continue
+            Lk.new(v, n_.inputs[i]) if not isinstance(v, (tuple, list)) else setattr(n_.inputs[i], "default_value", v)
+        return n_.outputs["Value" if op == "LENGTH" else "Vector"]
+
+    def rounded_box(vec, hx, hy, r):
+        """Signed distance to a rounded rectangle centred on 0 (negative inside)."""
+        q = vmath("SUBTRACT", vmath("ABSOLUTE", vec), (hx - r, hy - r, 0.0))
+        return math_("SUBTRACT", vmath("LENGTH", vmath("MAXIMUM", q, (0.0, 0.0, 0.0))), r)
+
+    def inside(d, soft):
+        mr = N.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"
+        Lk.new(d, mr.inputs["Value"])
+        mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = soft, -soft
+        return mr.outputs["Result"]
+
+    tc_screen = N.new("ShaderNodeTexCoord")                       # glass object space = watch mm
+    flat = vmath("MULTIPLY", tc_screen.outputs["Object"], (1.0, 1.0, 0.0))
+    panel = inside(rounded_box(flat, W["sw"] / 2, W["sh"] / 2, 3.5), 0.05)
+    tc_eyes = N.new("ShaderNodeTexCoord"); tc_eyes.object = eyes      # moves and blinks with the eyes empty
+    sep = N.new("ShaderNodeSeparateXYZ"); Lk.new(tc_eyes.outputs["Object"], sep.inputs["Vector"])
+    ex = math_("SUBTRACT", math_("ABSOLUTE", sep.outputs["X"]), 66 * PX)     # both eyes at once, mirrored
+    comb = N.new("ShaderNodeCombineXYZ"); Lk.new(ex, comb.inputs["X"]); Lk.new(sep.outputs["Y"], comb.inputs["Y"])
+    d_eye = rounded_box(comb.outputs["Vector"], 40 * PX, 75 * PX, 40 * PX - 1e-3)
+    core = math_("MULTIPLY", inside(d_eye, 0.045), panel)
+    light = core
+
+    # colour: ink border, then the panel's off-pixels (a hair lighter, cooler), then lit pixels
+    c_border = N.new("ShaderNodeMix"); c_border.data_type = "RGBA"
+    c_border.inputs["A"].default_value, c_border.inputs["B"].default_value = lin("#030304"), lin("#08090c")
+    Lk.new(panel, c_border.inputs["Factor"])
+    c_lit = N.new("ShaderNodeMix"); c_lit.data_type = "RGBA"
+    Lk.new(c_border.outputs["Result"], c_lit.inputs["A"]); c_lit.inputs["B"].default_value = lin("#f2f5ff")
+    Lk.new(core, c_lit.inputs["Factor"])
+    Lk.new(c_lit.outputs["Result"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Emission Color"].default_value = lin("#eef2ff")
+    Lk.new(math_("MULTIPLY", light, 7.0), bsdf.inputs["Emission Strength"])
+    bsdf.inputs["Roughness"].default_value = 0.4
+    bsdf.inputs["Specular IOR Level"].default_value = 0.0              # the glass coat does all the reflecting
+    # glass coat: mirror-smooth, with smudges that only show in a reflection
+    bsdf.inputs["Coat Weight"].default_value = 1.0
+    bsdf.inputs["Coat IOR"].default_value = 1.52
+    smudge = N.new("ShaderNodeTexNoise"); smudge.inputs["Scale"].default_value = 0.09; smudge.inputs["Detail"].default_value = 3
+    Lk.new(tc_screen.outputs["Object"], smudge.inputs["Vector"])
+    sm = N.new("ShaderNodeMapRange")
+    sm.inputs["From Min"].default_value, sm.inputs["From Max"].default_value = 0.5, 0.75
+    sm.inputs["To Min"].default_value, sm.inputs["To Max"].default_value = 0.015, 0.09
+    Lk.new(smudge.outputs["Fac"], sm.inputs["Value"])
+    Lk.new(sm.outputs["Result"], bsdf.inputs["Coat Roughness"])
+    return m
+
+
+glass.data.materials.append(screen_material())
 watch_parts = [body_ob, glass, crown]
-for side, ex in (("left", -66 * PX), ("right", 66 * PX)):
-    e = mesh_object(f"eye · {side}", eye_me, C_WATCH, eyes, loc=(ex, 0, 0), mat=M_EYES)
-    blink = f"(max(8/150, abs(cos(fmod(frame, {FPS * 4})/{FPS * 0.17:.3f}*pi))) if fmod(frame, {FPS * 4}) < {FPS * 0.17:.3f} else 1)"
-    add_driver(e, "scale", 1, blink, rig, {})
-    watch_parts.append(e)
 for ob in watch_parts:
     add_driver(ob, "hide_viewport", None, "w < 0.5", rig, {"w": "watch"})
     add_driver(ob, "hide_render", None, "w < 0.5", rig, {"w": "watch"})
@@ -674,7 +761,9 @@ area_light("key · softbox upper left", (-230, -250, 230), 240, 2.2, color="#fff
 area_light("fill · right", (300, -170, 30), 280, 0.55, color="#f0f4ff")
 area_light("rim · back right strip", (170, 260, 110), 50, 3.2, size_y=280)
 area_light("kicker · back left strip", (-210, 230, 60), 40, 1.4, size_y=220)
-area_light("glint · card above the camera", (40, -420, 150), 140, 0.25, size_y=40)   # a soft reflection across the black glass
+area_light("glint · card above the camera", (40, -420, 150), 140, 0.25, size_y=40)
+# a tall strip at camera height, left of the lens: the bright bar that slides across the screen glass as it turns
+area_light("glass strip · left of camera", (-330, -170, 0), 45, 0.5, size_y=320, color="#f6f8ff")
 
 world = bpy.data.worlds.new("Studio")
 sc.world = world
