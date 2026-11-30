@@ -12,10 +12,11 @@ Everything is cut by hand from printed templates: card, 2 mm mount board, and a 
 
 ## What it looks like
 
-- **Pebble body, 49.4 × 67.9 × 14 mm.** It hugs the watch: 3 to 4 mm of wall on each side. The bottom-left corner is the softest (R16) and carries the visual weight; the other corners tighten to R12, R8 and R10. The asymmetry is what stops it looking like a watch case.
-- **A small ring at the top-left corner.** It's 16 mm across with an 8.5 mm hole, and only the charcoal back layers form it, so it steps down from the body and stays light. A 2 mm gate lets a ball chain snap in without opening the chain.
+- **Pebble body, 49.4 × 68.9 × 14 mm.** It hugs the watch: 3 to 4 mm of wall on each side. The bottom-left corner is the softest (R16) and carries the visual weight; the other corners tighten to R12, R8 and R10. The asymmetry is what stops it looking like a watch case.
+- **A ring that grows out of the top.** It's 15 mm across with a 7 mm hole, centred on the top edge. The charcoal back layers form the ring, and the next two layers shoulder up into it, so it rises out of the body rather than sitting on it like a tab. The hole sits a little low, which leaves a thick 4.75 mm band at the top where the load pulls.
+- **A gate where nothing hangs.** A 1.6 mm gap enters the hole at 4:30 and climbs 30° up to the outside. Whatever you hang rides at 12 o'clock; to get out it would have to drop and then climb, so a cord squeezes in on purpose and stays in.
 - **A thumb dish at the button.** The right edge is scooped out, deepest on the front card (4 mm) and stepping shallower through the wall layers, so your thumb slides down onto the watch's button. A printed orange arc marks it.
-- **Two-tone edge.** The back half is charcoal, which hides blue dye rubbing off denim. The front half is off-white. Orange shows up only where you hook it and where you press it.
+- **Two-tone edge.** The back half is charcoal, which hides blue dye rubbing off denim. The front half is off-white. Orange shows up only on the ring and round the thumb dish: where you hook it and where you press it.
 - **A window sized to the display, not the glass.** 35 × 41 mm. The whole touchscreen stays usable, and the case covers the watch bezel, so it reads as one object.
 - **Printed details.** Two small screws and `FOB-01` on the front. A tap mark, serial number and revision on the back, over where the NFC sticker sits.
 
@@ -23,7 +24,7 @@ Everything is cut by hand from printed templates: card, 2 mm mount board, and a 
 
 You need:
 
-- An A4 printout of `site/print/fob-01-revD-template.pdf` at **100% / actual size**. Check that the 50 mm bar on the sheet really measures 50 mm.
+- An A4 printout of `site/print/fob-01-revE-template.pdf` at **100% / actual size**. Check that the 50 mm bar on the sheet really measures 50 mm.
 - Charcoal card and off-white card, 250 to 300 gsm.
 - 2 mm mount board: three charcoal layers and three white.
 - A scrap of orange chart paper.
@@ -34,16 +35,16 @@ Then:
 1. **Measure your watch, inside its cover:** width, height and thickness, plus where the button sits. The template is drawn for 42 × 50 × 13 mm with the button at mid-height. If yours is different, regenerate the template first (see below). 1 to 2 mm off and the watch won't fit.
 2. **Test the NFC sticker** against the back of the watch with your phone before you glue anything. The battery sits right behind it. If the phone won't read it, use an anti-metal NFC tag.
 3. **Cut every part.** Stick the printout to the board with low-tack tape. Cut the inside shapes first and the outlines last, using 3 or 4 light passes, not one hard one.
-4. **Glue the orange skin onto the top of layer L5's ring.**
+4. **Glue the orange skin onto layer L4's ring face**, then soak the ring and the hole wall in watered-down Fevicol.
 5. **Stack the wall layers L3 to L10 around the watch.** Wrap the watch in one layer of paper first, so it aligns the layers for you and still slides out afterwards. Glue them and press under books for 15 minutes.
-6. **Glue the two back cards (L1, L2).** Brush the ring with watered-down Fevicol and let it dry hard.
+6. **Glue the two back cards (L1, L2)** and let everything dry hard.
 7. **Take the paper wrap off, drop the watch in, and glue the front card (L11) last.** One light pass with a nail file on all the edges makes the stepped layers read as one soft curve.
 
 Sheet 3 of the template has every dimension and the full stack order.
 
 ## Making it fit your watch
 
-The whole case is generated from a few numbers at the top of `tools/make_revD.py`:
+The whole case is generated from a few numbers at the top of `tools/make_revE.py`:
 
 ```python
 WC_W, WC_H, WC_T = 42.0, 50.0, 13.0   # watch + cover: width, height, thickness (mm)
@@ -55,31 +56,33 @@ Change them and run:
 
 ```bash
 pip install -r tools/requirements.txt
-cd tools && python3 make_revD.py
+cd tools && python3 make_revE.py
 ```
 
-You get a new `fob-01-revD-template.pdf`, a `revD.json` with every layer as geometry, and a printout of the checks: footprint, thickness, the thinnest wall, and how far the front lip overlaps the watch.
+You get a new `fob-01-revE-template.pdf`, a `revE.json` with every layer as geometry, and a printout of the checks: footprint, thickness, the thinnest wall, and how far the front lip overlaps the watch.
 
 `tools/render_frames.py` re-renders the 360° images the preview page uses. It needs Playwright and Chrome.
 
 ## How it got here
 
-FOB-01 went through four revisions in one afternoon. Each was judged against a written design review: purpose, size, how it sits in the hand, how it hangs, how it survives being paper, and whether anyone would actually keep carrying it after a week.
+FOB-01 went through five revisions in one afternoon. Each was judged against a written design review: purpose, size, how it sits in the hand, how it hangs, how it survives being paper, and whether anyone would actually keep carrying it after a week.
 
 | Rev | What it was | Why it changed |
 |---|---|---|
 | A | A big pebble with a thumb rest and a carabiner-style hook | 57 × 88 mm. Too big: it felt like a heavy case around the watch |
 | B | A slim sleeve hugging the watch, with a small tab | Right size, but it just looked like a watch again, and the tab couldn't hold anything without a metal ring |
 | C | An asymmetric pebble with an open D hook for belt loops | The body worked. The hook was boxy and carried too much of the size |
-| **D** | **Rev C's body, with a small ring taken from rev A's hook** | **This one** |
+| D | Rev C's body with a small ring at the top-left corner | The ring sat on the side, and its gap was at the top, exactly where a hanging chain pulls, so it would slide out |
+| **E** | **Rev C's body, a ring growing out of the top centre, gate low on the side** | **This one** |
 
-The design review for rev D is on the preview page, point by point, with the open items marked.
+The design review for rev E is on the preview page, point by point, with the open items marked.
 
 ## What's still open
 
 - **Charging.** Left out of this revision on purpose.
 - **The watch dimensions are estimates** until measured. The same goes for the button position.
 - **The NFC read** through the back is untested.
+- **How to hang it:** a carabiner straight through the ring turns the fob edge-on. Put a cord or split ring between them so the face points out.
 
 ## Repo layout
 
@@ -89,7 +92,7 @@ site/
   3d.html           the live WebGL model (needs WebGL)
   print/            cutting template, 3 A4 sheets
 tools/
-  make_revD.py      the geometry: layers, checks, template PDF, model data
+  make_revE.py      the geometry: layers, checks, template PDF, model data
   render_frames.py  renders the 360° frames for the preview
 ```
 
