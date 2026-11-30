@@ -65,6 +65,26 @@ You get a new `fob-01-revF-template.pdf`, a `revF.json` with every layer as geom
 
 `tools/render_frames.py` re-renders the 360° images the preview page uses. It needs Playwright and Chrome.
 
+## The Blender model
+
+`blender/fob-01-revF.blend` is rev F in Blender (5.3), built straight from the generator's geometry. Every layer is the exact outline from `tools/make_revF.py`, extruded to its real thickness (1 unit = 1 mm). The pebble body, the ring and its gate, the thumb dish, the ridges, the button window, the NFC well, the two-tone layers, and the printed screws, `FOB-01`, hairline, TAP mark, serial and revision are all there. The watch sits inside in its cover, with its crown in the window and the eyes on screen.
+
+Open it and press **Allow Execution** once if Blender asks. Then, in the 3D viewport (or the **FOB-01** tab in the N sidebar):
+
+| Key | View |
+|---|---|
+| `1` | the case on its own |
+| `2` | case + watch, eyes on |
+| `3` | every layer pulled apart in build order, the watch in its gap |
+| `4` | the back: TAP mark, serial, revision |
+| `Space` | a 12 s turntable orbit; the eyes blink and drift while it plays |
+
+The scene is set up for a 9:16 story (1080 × 1920, 30 fps): a paper backdrop sweep, softbox and rim lights, and a 100 mm camera that pulls back when the layers spread. Render with EEVEE, or switch to Cycles for the final.
+
+**Change the size:** edit the numbers at the top of `tools/make_revF.py`, then run `blender/build.sh`. It regenerates the geometry and rebuilds the `.blend`.
+
+**3D-printed version:** the hidden collection *3D print · two halves (FDM)* splits the case at the colour line. The back half is L1 to L5 plus the ring face, in charcoal. The front half is L6 to L11, in off-white. The watch drops into the back half and the front frame closes over it, the same order as the paper build. Both are closed solids, also exported as `blender/print/*.stl` (the front half is face down for the bed). Still open for printing: how the halves join, and wall thicknesses tuned for FDM.
+
 ## How it got here
 
 FOB-01 went through six revisions in one afternoon. Each was judged against a written design review: purpose, size, how it sits in the hand, how it hangs, how it survives being paper, and whether anyone would actually keep carrying it after a week.
@@ -95,6 +115,12 @@ site/
   index.html        live 3D where the browser can draw it, pre-rendered 360° views where it can't, plus the design review
   3d.html           the live WebGL model on its own
   print/            cutting template, 3 A4 sheets
+blender/
+  fob-01-revF.blend the Blender model, lit and set up for a 9:16 orbit
+  build_fob.py      builds the .blend from tools/revF_model.json
+  fob_controls.py   keys 1-4 and the FOB-01 sidebar tab (embedded in the .blend)
+  build.sh          regenerate geometry + rebuild the .blend
+  print/            two STL halves for a 3D-printed version
 tools/
   make_revF.py      the geometry: layers, checks, template PDF, model data
   render_frames.py  renders the 360° frames for the preview

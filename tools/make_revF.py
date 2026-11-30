@@ -122,8 +122,20 @@ OUT_W, OUT_H = fb[2]-fb[0], fb[3]-fb[1]
 
 # printed details
 SCREWS_FRONT = [(X0 + 7.5, Y0 + 7.0), (X1 - 6.0, Y0 + 6.5)]
+SCREW_D = 2.2
 RIVET = (0, 0)
 FOB_TXT = (0.0, -24.9)
+# back prints, as seen from behind (the part itself is mirrored in x)
+TAP_C, TAP_R, TAP_ARC = (-3.0, 2.0), (1.6, 3.0, 4.4), (-50, 100)   # arc centre, radii, start + extent (deg)
+TAP_TXT, SN_TXT, REV_TXT = (4.5, 1.3), (0.0, -14.0), (0.0, -17.0)
+def hairline():
+    """0.2 mm charcoal hairline on L11, 1.0 mm inside the dish curve."""
+    pts = []
+    for k in range(61):
+        y = 4.0 - 22 + 36*k/60; H = 14.0 if y >= 4.0 else 22.0
+        f = math.cos(math.pi/2*min(1.0, abs(y-4.0)/H))**2
+        if f > 0.04: pts.append((X1 - 1.5 - 1.4*f - 1.0, y))
+    return pts
 
 # ---- checks ----
 def mw(g, skip_right=True):
@@ -152,6 +164,30 @@ json.dump({"layers": [dict(name=l["name"], t=l["t"], mat=l["mat"], z=l["z"], geo
            "fob": FOB_TXT, "watch": {"w": WC_W, "h": WC_H, "t": WC_T, "z": 2*CARD, "sw": DISP_W, "sh": DISP_H},
            "win": [DISP_W+6, DISP_H+6, 6], "total": TOTAL, "size": [round(OUT_W, 1), round(OUT_H, 1), round(TOTAL, 1)],
            "btn_y": BTN_Y, "x1": X1, "checks": checks}, open("revF.json", "w"))
+
+# ---- full-precision model data for the Blender build (blender/build_fob.py) ----
+def pj4(g):
+    ps = list(g.geoms) if isinstance(g, MultiPolygon) else [g]
+    return [{"o": [[round(x, 4), round(y, 4)] for x, y in p.exterior.coords[:-1]],
+             "h": [[[round(x, 4), round(y, 4)] for x, y in r.coords[:-1]] for r in p.interiors]} for p in ps if p.area > 0.01]
+json.dump({"rev": "F",
+           "inputs": dict(WC_W=WC_W, WC_H=WC_H, WC_T=WC_T, DISP_W=DISP_W, DISP_H=DISP_H, BTN_Y=BTN_Y, BTN_H=BTN_H,
+                          CARD=CARD, BOARD=BOARD, CHART=CHART),
+           "pocket": dict(w=PW, h=PH, r=POCKET_R), "walls": dict(l=WL, r=WR, b=WB, t=WT),
+           "body": dict(x0=X0, x1=X1, y0=Y0, y1=Y1),
+           "layers": [dict(name=l["name"], t=l["t"], mat=l["mat"], z=round(l["z"], 4), note=l["note"], geom=pj4(l["g"])) for l in L],
+           "total": round(TOTAL, 4), "fb": [round(v, 4) for v in full.bounds],
+           "ring": dict(c=RING_C, hole_c=HOLE_C, ro=RING_RO, ri=RING_RI, gate_w=GATE_W, gate_ang=GATE_ANG),
+           "key_win": [round(v, 4) for v in KEY_WIN.bounds], "key_win_layers": ["L5", "L6", "L7"],
+           "nfc": dict(c=NFC_C, d=NFC_D),
+           "window": dict(w=DISP_W + 6, h=DISP_H + 6, r=6),
+           "watch": dict(w=WC_W, h=WC_H, t=WC_T, z=2*CARD, sw=DISP_W, sh=DISP_H, btn_y=BTN_Y),
+           "print": {"front": dict(screws=SCREWS_FRONT, screw_d=SCREW_D, fob=FOB_TXT, fob_pt=5.5,
+                                   hairline=[[round(x, 4), round(y, 4)] for x, y in hairline()], hairline_w=0.2),
+                     "back_seen_from_behind": dict(tap_c=TAP_C, tap_r=TAP_R, tap_arc=TAP_ARC, tap_arc_pt=0.45,
+                                                   tap_txt=TAP_TXT, tap_pt=6, sn_txt=SN_TXT, sn="SN 0001",
+                                                   rev_txt=REV_TXT, rev="PROTO REV F", small_pt=4.5)},
+           "checks": checks}, open("revF_model.json", "w"), indent=1)
 
 # ---- PDF ----
 c = canvas.Canvas("fob-01-revF-template.pdf", pagesize=A4)
@@ -186,21 +222,17 @@ def part(i, n, label, sub):
 
 head("FOB-01 rev F · sheet 1 · cards + orange skins (1:1)", "Print at 100% / Actual size. Front: print directly on off-white card. Back: print on charcoal card (or print white, glue onto charcoal).")
 ox, oy = part(0, "L11", "L11  FRONT · off-white card", byname["L11"]["note"])
-for s in SCREWS_FRONT: screw(ox+s[0], oy+s[1])
+for s in SCREWS_FRONT: screw(ox+s[0], oy+s[1], SCREW_D)
 ct(ox+FOB_TXT[0], oy+FOB_TXT[1], "FOB-01", 5.5, font="Courier-Bold", g=.25)
-# 0.2 charcoal hairline 1.0 inside the dish curve
-hl = []
-for k in range(61):
-    y = 4.0 - 22 + 36*k/60; H = 14.0 if y >= 4.0 else 22.0
-    f = math.cos(math.pi/2*min(1.0, abs(y-4.0)/H))**2
-    if f > 0.04: hl.append((X1 - 1.5 - 1.4*f - 1.0, y))
+hl = hairline()
 c.setStrokeGray(.2); c.setLineWidth(.2*mm); pth = c.beginPath(); pth.moveTo((ox+hl[0][0])*mm, (oy+hl[0][1])*mm)
 for x, y in hl[1:]: pth.lineTo((ox+x)*mm, (oy+y)*mm)
 c.drawPath(pth, stroke=1, fill=0); c.setStrokeGray(0)
 ox, oy = pos(1); bk = affinity.scale(byname["L1"]["g"], -1, 1, origin=(0, 0)); draw(bk, ox, oy)
 c.setStrokeGray(.2); c.setLineWidth(.45)
-for r in (1.6, 3.0, 4.4): c.arc((ox-3-r)*mm, (oy+2-r)*mm, (ox-3+r)*mm, (oy+2+r)*mm, -50, 100)
-ct(ox+4.5, oy+1.3, "TAP", 6, True, .2); ct(ox, oy-14, "SN 0001", 4.5, font="Courier", g=.3); ct(ox, oy-17, "PROTO REV F", 4.5, font="Courier", g=.3)
+for r in TAP_R: c.arc((ox+TAP_C[0]-r)*mm, (oy+TAP_C[1]-r)*mm, (ox+TAP_C[0]+r)*mm, (oy+TAP_C[1]+r)*mm, *TAP_ARC)
+ct(ox+TAP_TXT[0], oy+TAP_TXT[1], "TAP", 6, True, .2); ct(ox+SN_TXT[0], oy+SN_TXT[1], "SN 0001", 4.5, font="Courier", g=.3)
+ct(ox+REV_TXT[0], oy+REV_TXT[1], "PROTO REV F", 4.5, font="Courier", g=.3)
 ct(ox, oy+fb[1]-6, "L1  BACK · charcoal card (seen from behind)", 8, True); ct(ox, oy+fb[1]-10, "full outline + hook", 6.5)
 part(2, "L2", "L2 · charcoal card", byname["L2"]["note"])
 part(3, "L9", "L9 · off-white card", byname["L9"]["note"])
