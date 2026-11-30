@@ -96,15 +96,15 @@ def wall(inset=0.0, ring_ymax="none", ridges=False, D=0, yp=0.0, key=False, rece
     return g
 add("L1", CARD, "char_card", with_ring(body_layer(1.0)), "back face · TAP mark over the tag · soft edge")
 add("L2", CARD, "char_card", with_ring(body_layer(0.5)).difference(nfc_well), "26 mm NFC tag well · edge step")
-add("L3", BOARD, "char_board", wall(0, "full", D=0.5, yp=0), "wall + ring · traps the key flange from behind · dish tail 0.5")
-add("L4", BOARD, "char_board", wall(0, "full", ridges=True, D=1.5, yp=0, recess=True), "wall + ring · flange recess · grip ridges · dish 1.5")
+add("L3", BOARD, "char_board", wall(0, "full", D=0.5, yp=0), "wall + ring · closes the button window from behind · dish tail 0.5")
+add("L4", BOARD, "char_board", wall(0, "full", ridges=True, D=1.5, yp=0), "wall + ring · grip ridges · dish 1.5")
 L5_shape = with_ring(body, ymax=HOLE_C[1])
 add("SKIN_RING", CHART, "orange", with_ring(body).difference(L5_shape.buffer(0.01)).difference(body.buffer(0.01)), "orange chart on the L4 ring face")
-add("L5", BOARD, "char_board", wall(0, HOLE_C[1], D=2.0, yp=0, key=True, recess=True), "wall + ring shoulder · key window · dish 2.0")
-add("L6", BOARD, "white_board", wall(0.6, T + 2.0, ridges=True, D=1.4, yp=1.0, key=True, recess=True), "0.6 reveal at the colour split · key window · ridges · dish 2.0 incl. reveal")
-add("L7", BOARD, "white_board", wall(0, "none", D=2.0, yp=2.0, key=True, recess=True), "dish 2.0 at the thumb tip · key window")
-add("L8", BOARD, "white_board", wall(0, "none", ridges=True, D=1.6, yp=3.0, recess=True), "top of the flange recess · ridges · dish 1.6")
-add("L9", CARD, "white_card", wall(0.5, "none", D=1.8, yp=3.6), "traps the key flange from the front · dish 1.8")
+add("L5", BOARD, "char_board", wall(0, HOLE_C[1], D=2.0, yp=0, key=True), "wall + ring shoulder · button window · dish 2.0")
+add("L6", BOARD, "white_board", wall(0.6, T + 2.0, ridges=True, D=1.4, yp=1.0, key=True), "0.6 reveal at the colour split · button window · ridges · dish 2.0 incl. reveal")
+add("L7", BOARD, "white_board", wall(0, "none", D=2.0, yp=2.0, key=True), "dish 2.0 at the thumb tip · button window")
+add("L8", BOARD, "white_board", wall(0, "none", ridges=True, D=1.6, yp=3.0), "ridges · dish 1.6")
+add("L9", CARD, "white_card", wall(0.5, "none", D=1.8, yp=3.6), "closes the button window from the front · dish 1.8")
 add("L10", CARD, "white_card", wall(1.0, "none", D=1.6, yp=3.8), "front roll step · dish 1.6")
 add("L11", CARD, "front", body_layer(1.5).difference(window).difference(lens(1.4, 4.0, 1.5)), "front face · window · dish 1.4")
 # the key: flange (2 cards) + cap (3 cards, top orange), cut as flat parts
@@ -151,7 +151,7 @@ json.dump({"layers": [dict(name=l["name"], t=l["t"], mat=l["mat"], z=l["z"], geo
            "fb": list(full.bounds), "screws": SCREWS_FRONT, "rivet": RIVET, "rivet_z": 0,
            "fob": FOB_TXT, "watch": {"w": WC_W, "h": WC_H, "t": WC_T, "z": 2*CARD, "sw": DISP_W, "sh": DISP_H},
            "win": [DISP_W+6, DISP_H+6, 6], "total": TOTAL, "size": [round(OUT_W, 1), round(OUT_H, 1), round(TOTAL, 1)],
-           "btn_y": BTN_Y, "x1": X1, "key": {"flange": [11.4, 9.0], "cap": [6.2, 5.2], "fx": PW/2 + 0.4, "cx": PW/2 + 0.8 + 1.0}, "checks": checks}, open("revF.json", "w"))
+           "btn_y": BTN_Y, "x1": X1, "checks": checks}, open("revF.json", "w"))
 
 # ---- PDF ----
 c = canvas.Canvas("fob-01-revF-template.pdf", pagesize=A4)
@@ -206,9 +206,7 @@ part(2, "L2", "L2 · charcoal card", byname["L2"]["note"])
 part(3, "L9", "L9 · off-white card", byname["L9"]["note"])
 part(4, "L10", "L10 · off-white card", byname["L10"]["note"])
 ox, oy = pos(5); draw(byname["SKIN_RING"]["g"], ox, oy)
-ct(ox, oy+fb[1]-6, "ORANGE skin + KEY parts", 8, True); ct(ox, oy+fb[1]-10, "ring skin on L4 · flange 2 cards · cap 5 cards, top orange", 6.5)
-for k in range(2): draw(KEY_FLANGE, ox - 8 + 16*k, oy + 2)
-for k in range(5): draw(KEY_CAP, ox - 16 + 8*k, oy - 14)
+ct(ox, oy+fb[1]-6, "ORANGE chart skin", 8, True); ct(ox, oy+fb[1]-10, "glue on L4's ring face", 6.5)
 c.showPage()
 
 head("FOB-01 rev F · sheet 2 · board layers (1:1)", "Print at 100%. Stick on 2 mm mount board with low-tack tape, cut in 3-4 light passes, peel the paper off.")
@@ -224,10 +222,10 @@ rows = [("Footprint", f"{OUT_W:.1f} x {OUT_H:.1f} mm, {TOTAL:.1f} mm thick"),
         ("Hook", f"ring, top centre: {2*RING_RO:.0f} mm outer, {2*RING_RI:.0f} mm hole, 4.75 mm top band; {GATE_W} mm gate entering at 4:30, angled 30 deg up"),
         ("Hook build", "ring in L1-L4 (4.8 mm); L5 shoulders up to the hole centre, L6 rises 2 mm: it grows out of the body"),
         ("Thumb dish", "36 mm cos2 lens on the right edge, 2.0 deep at L5-L7, peak tilts up 4 mm toward the face"),
-        ("Button", "captive key: flange 11.4 x 9.0 in a 12.4 x 1.2 recess (L4-L8); orange cap 6.2 x 5.2 x 2.0 through a 7 x 6 window, proud of the dish"),
+        ("Button", "the watch's own button, reached through a 7 x 6 window (L5-L7) at the bottom of the dish"),
         ("Window", f"{DISP_W+6:.0f} x {DISP_H+6:.0f} R6 over the display; lip holds the watch"),
         ("NFC", "26 mm well through L2 so the tag lies flush; TAP printed over it on the back"),
-        ("Colours", "back half charcoal, front half off-white with a 0.6 reveal at the split; orange on the ring face + key cap"),
+        ("Colours", "back half charcoal, front half off-white with a 0.6 reveal at the split; orange on the ring face"),
         ("Ridges", "L4, L6, L8: 0.6 mm on the left edge y -20..+6, where the index finger pushes back"),
         ("Print", "front: 2 screws, FOB-01, a hairline tracing the dish; back: TAP over the tag, SN, REV")]
 y = PHD - 34
@@ -236,10 +234,10 @@ for k, v in rows:
 y -= 4; c.setFont("Helvetica-Bold", 11); c.drawString(12*mm, y*mm, "Build"); y -= 7
 for s in ["1. Measure watch + cover (W, H, T) and where the button sits. Regenerate if different.",
           "2. NFC: test the tag on L2 against the watch with your phone BEFORE gluing. Anti-metal tag if it fails.",
-          "3. Orange skin on L4's ring face. Key: 2 flange cards; 5 cap cards (orange on top) centred on it. Measure the button bump.",
+          "3. Glue the orange skin on L4's ring face. Soak the ring + hole wall in watered-down Fevicol.",
           "4. Wrap the watch in one layer of paper, stack L3-L10 around it so the watch aligns them. Glue, press 15 min.",
           "5. Glue L1 + L2 to the back. Brush the ring with watered-down Fevicol, let it dry hard.",
-          "6. Drop the watch in, set the key DRY, wrapped in wax paper, glue L9-L11. Unwrap, test 50 presses. Sand the dish.",
+          "6. Drop the watch in so its button sits in the window, glue L9-L11. Sand the dish smooth.",
           "7. Squeeze a 2 mm cord in through the 1.6 mm gate (down, then up). Hanging, it rides at 12 o'clock, far from it."]:
     c.setFont("Helvetica", 9); c.drawString(12*mm, y*mm, s); y -= 6
 draw(full, 125, 58, .4); draw(pocket, 125, 58, .2); draw(window, 125, 58, .2)

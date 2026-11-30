@@ -16,11 +16,11 @@ Everything is cut by hand from printed templates: card, 2 mm mount board, and a 
 - **A ring that grows out of the top.** It's 15 mm across with a 7 mm hole, centred on the top edge. The charcoal back layers form the ring, and the next two layers shoulder up into it, so it rises out of the body rather than sitting on it like a tab. The hole sits a little low, which leaves a thick 4.75 mm band at the top where the load pulls.
 - **A gate where nothing hangs.** A 1.6 mm gap enters the hole at 4:30 and climbs 30° up to the outside. Whatever you hang rides at 12 o'clock; to get out it would have to drop and then climb, so a cord squeezes in on purpose and stays in.
 - **A thumb dish shaped like a thumb.** A 36 mm long, shallow lens along the right edge that fades out smoothly at both ends, about 2 mm deep where the thumb tip lands. Its deepest point climbs 4 mm from back to front, so your thumb lies across the edge at a natural angle. A printed hairline traces it on the front.
-- **An orange key you find by feel.** The watch's button is reached through a captive key: an orange cap standing just proud of the dish floor, on a flange that can't fall out and still works if the button is a couple of millimetres off.
-- **Two-tone edge.** The back half is charcoal, which hides blue dye rubbing off denim. The front half is off-white. Orange shows up only on the ring face and the key cap: where you hook it and where you press it. A 0.6 mm step at the colour change keeps the line crisp.
+- **The button at the bottom of the dish.** The dish leads your thumb straight down to the watch's own button, through a 7 × 6 mm window in the wall.
+- **Two-tone edge.** The back half is charcoal, which hides blue dye rubbing off denim. The front half is off-white. Orange shows up only on the ring face, where you hook it. A 0.6 mm step at the colour change keeps the line crisp.
 - **A window sized to the display, not the glass.** 35 × 41 mm. The whole touchscreen stays usable, and the case covers the watch bezel, so it reads as one object.
 - **Printed details.** Two small screws and `FOB-01` on the front. A tap mark right over the NFC tag (which sits flush in its own well), plus serial number and revision, on the back.
-- **Every layer does something.** Depth for the watch, the soft stepped edge, a slice of the thumb dish, the key's recess and window, the ring and its shoulders, the NFC well, the colour split. None of them is just padding.
+- **Every layer does something.** Depth for the watch, the soft stepped edge, a slice of the thumb dish, the button window, the ring and its shoulders, the NFC well, the colour split. None of them is just padding.
 
 ## Building one
 
@@ -37,10 +37,10 @@ Then:
 1. **Measure your watch, inside its cover:** width, height and thickness, plus where the button sits. The template is drawn for 42 × 50 × 13 mm with the button at mid-height. If yours is different, regenerate the template first (see below). 1 to 2 mm off and the watch won't fit.
 2. **Test the NFC sticker** against the back of the watch with your phone before you glue anything. The battery sits right behind it. If the phone won't read it, use an anti-metal NFC tag.
 3. **Cut every part.** Stick the printout to the board with low-tack tape. Cut the inside shapes first and the outlines last, using 3 or 4 light passes, not one hard one.
-4. **Glue the orange skin onto layer L4's ring face**, then soak the ring and the hole wall in watered-down Fevicol. Laminate the key: two cards for the flange, five for the cap with the orange one on top. Measure the bump on the silicone cover over the button first; the key's recess is drawn for 0.8 mm plus that bump plus 0.2.
+4. **Glue the orange skin onto layer L4's ring face**, then soak the ring and the hole wall in watered-down Fevicol.
 5. **Stack the wall layers L3 to L10 around the watch.** Wrap the watch in one layer of paper first, so it aligns the layers for you and still slides out afterwards. Glue them and press under books for 15 minutes.
 6. **Glue the two back cards (L1, L2)** and let everything dry hard.
-7. **Take the paper wrap off, drop the watch in, set the key dry (wrapped in wax paper so glue can't reach it), and glue L9 to L11.** Unwrap the key and press it 50 times. One light pass with a nail file on all the edges makes the stepped layers read as one soft curve.
+7. **Take the paper wrap off, drop the watch in so its button sits in the window, and glue L9 to L11.** Sand the dish smooth. One light pass with a nail file on all the edges makes the stepped layers read as one soft curve.
 
 Sheet 3 of the template has every dimension and the full stack order.
 
@@ -76,7 +76,7 @@ FOB-01 went through six revisions in one afternoon. Each was judged against a wr
 | C | An asymmetric pebble with an open D hook for belt loops | The body worked. The hook was boxy and carried too much of the size |
 | D | Rev C's body with a small ring at the top-left corner | The ring sat on the side, and its gap was at the top, exactly where a hanging chain pulls, so it would slide out |
 | E | Rev C's body, a ring growing out of the top centre, gate low on the side | The ring was right; the thumb dish was a small round bite that read as a hole, and some layers did nothing |
-| **F** | **A thumb-shaped dish, a captive orange key, ridges where the finger pushes back, and a job for every layer** | **This one** |
+| **F** | **A thumb-shaped dish down to the button, ridges where the finger pushes back, and a job for every layer** | **This one** |
 
 The design review for rev F is on the preview page, point by point, with the open items marked.
 
@@ -85,7 +85,7 @@ The design review for rev F is on the preview page, point by point, with the ope
 - **Charging.** Left out of this revision on purpose.
 - **The watch dimensions are estimates** until measured. The same goes for the button position.
 - **The NFC read** through the back is untested.
-- **The button bump** on the silicone cover is unmeasured; if it stands proud, the key could hold the button down.
+- **The button's depth:** it sits about 2.5 mm below the dish surface. Check your thumb reaches it comfortably.
 - **How to hang it:** a carabiner straight through the ring turns the fob edge-on. Put a cord or split ring between them so the face points out.
 
 ## Repo layout

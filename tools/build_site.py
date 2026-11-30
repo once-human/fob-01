@@ -21,19 +21,10 @@ main = main.replace("const X1=24.2,", f"const X1={D['x1']},")
 # back print: TAP over the tag well, serial lower
 main = main.replace("const[a,b]=P(-4,6);", "const[a,b]=P(-3,2);").replace("txt(g,P,4,6,'TAP'", "txt(g,P,4.5,2,'TAP'")
 main = main.replace("txt(g,P,0,-6,'SN 0001'", "txt(g,P,0,-14,'SN 0001'").replace(f"txt(g,P,0,-9,'PROTO REV E'", f"txt(g,P,0,-17,'PROTO REV {REV}'")
-# the watch's own button hides behind the key; add the captive key (flange + orange cap) to L6's group
-main = main.replace("watch.add(btn);", "btn.visible=false;watch.add(btn);")
-key = f"""
-const l6=parts[D.layers.findIndex(l=>l.name=='L6')];const KZ=7.8-D.layers.find(l=>l.name=='L6').z;
-const flange=new THREE.Mesh(new THREE.BoxGeometry(0.8,{D['key']['flange'][0]},{D['key']['flange'][1]}),new THREE.MeshStandardMaterial({{color:0x2b2c30,roughness:.85}}));
-flange.position.set({D['key']['fx']},{D['btn_y']},KZ);l6.grp.add(flange);
-const cap=new THREE.Mesh(new THREE.BoxGeometry(2.0,{D['key']['cap'][0]},{D['key']['cap'][1]}),[new THREE.MeshStandardMaterial({{color:0xff5a1f,roughness:.8}}),new THREE.MeshStandardMaterial({{color:0x2b2c30,roughness:.85}}),M.char_card,M.char_card,M.char_card,M.char_card]);
-cap.position.set({D['key']['cx']},{D['btn_y']},KZ);cap.castShadow=true;l6.grp.add(cap);
-"""
-main = main.replace("const rr=(w,h,r)=>", key + "const rr=(w,h,r)=>", 1)
+
 # standalone live-3D page (also used to render the 360 frames)
 page3d = base[:base.rindex('<script>')] + '<script>' + main + '</script></body></html>'
-page3d = page3d.replace('and a ring that grows out of the top, with a side gate below where it hangs.', 'a long thumb dish with an orange key you find by feel, and a ring that grows out of the top.').replace('FOB-01 · rev E', f'FOB-01 · rev {REV}').replace('FOB-01 rev E', f'FOB-01 rev {REV}')
+page3d = page3d.replace('and a ring that grows out of the top, with a side gate below where it hangs.', 'a long thumb dish down to the button, and a ring that grows out of the top.').replace('FOB-01 · rev E', f'FOB-01 · rev {REV}').replace('FOB-01 rev E', f'FOB-01 rev {REV}')
 page3d = re.sub(r'<b>[\d.]+ × [\d.]+ × [\d.]+ mm</b>', f"<b>{D['size'][0]} × {D['size'][1]} × {D['size'][2]} mm</b>", page3d)
 open(out_3d, 'w').write(page3d)
 import os
