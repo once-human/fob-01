@@ -77,13 +77,15 @@ You get a new `fob-01-revF-template.pdf`, a `revF.json` with every layer as geom
 
 ## The Blender model
 
-`blender/fob-01-revF.blend` is the 3D-printed FOB-01 in Blender (5.3). The paper build needs eleven layers because card and board only come flat. A printer doesn't have that limit, so the printed version is **three parts in three colours**:
+`blender/fob-01-revF.blend` is the 3D-printed FOB-01 in Blender (5.3). The paper build needs eleven layers because card and board only come flat. A printer doesn't have that limit, so the printed version is **two parts**, plus a coat of paint:
 
 | Part | Colour | What it does |
 |---|---|---|
 | Back shell | charcoal | floor, ring and gate, shoulders, NFC well, the lower half of the dish and the grip grooves |
 | Front shell | off-white | the window lip, the upper walls, the rest of the dish, the 0.6 mm colour reveal |
-| Ring face | orange | a 0.8 mm inlay in the ring, where your finger hooks it |
+| Ring face | orange paint | masked with tape on the back shell, two thin coats, where your finger hooks it |
+
+The NFC tag (a 25 mm NTAG215 sticker) lies in a 0.4 mm well in the back shell's floor. There's 0.8 mm of plastic behind it, and the watch holds it down from the front, so it needs no part of its own.
 
 Every outline is the generator's exact one from `tools/make_revF.py` (1 unit = 1 mm). The thumb dish is one smooth surface through the paper version's steps. The outside edges are rounded (1 mm on the back, 1.5 mm on the front). The screws, `FOB-01`, TAP mark, serial and revision are printed on as decals. The watch sits inside in its cover, with its crown in the window and the eyes on screen. The eleven paper layers are kept in the excluded collection *Paper prototype* for comparison.
 
@@ -93,7 +95,7 @@ Open it and press **Allow Execution** once if Blender asks. Then, in the 3D view
 |---|---|
 | `1` | the case on its own |
 | `2` | case + watch, eyes on |
-| `3` | the three parts pulled apart, the watch between them |
+| `3` | the two shells pulled apart, the NFC tag and the watch between them |
 | `4` | the back: TAP mark, serial, revision |
 | `Space` | a 12 s turntable orbit; the eyes blink and drift while it plays |
 
@@ -101,11 +103,10 @@ The scene is set up for a 9:16 story (1080 × 1920, 30 fps): a paper backdrop sw
 
 **Change the size:** edit the numbers at the top of `tools/make_revF.py`, then run `blender/build.sh`. It regenerates the geometry and rebuilds the `.blend`.
 
-**Printing it:** `blender/print/` has one STL per part, already laid flat for the bed: the back shell on its back, the front shell face down, the ring face flat. All three are closed solids. A few numbers changed for FDM at 0.2 mm layers:
+**Printing it:** `blender/print/` has one STL per part, already laid flat for the bed: the back shell on its back, the front shell face down. Both are closed solids. The orange is paint, so it isn't in the STLs. A few numbers changed for FDM at 0.2 mm layers:
 
 - **14.8 mm thick, not 14.0.** The floor is 1.2 mm so there's still 0.8 mm of plastic under the 0.4 mm NFC well, and the front lip is 0.8 mm (four layers) instead of three cards.
 - **The pocket stays 12.8 mm deep**, so the 13 mm watch cover still squeezes in by 0.2 mm and doesn't rattle.
-- **The ring face inlay is 0.1 mm smaller all round** than its recess, so it drops in with a dot of glue.
 
 The watch drops into the back shell and the front shell closes over it at the colour line, the same order as the paper build. Still open: how the two shells hold together (glue for now; a snap or two screws later), and a test print to check the fit.
 
@@ -144,7 +145,7 @@ blender/
   build_fob.py      builds the .blend from tools/revF_model.json
   fob_controls.py   keys 1-4 and the FOB-01 sidebar tab (embedded in the .blend)
   build.sh          regenerate geometry + rebuild the .blend
-  print/            three STLs, one per printed part, laid flat for the bed
+  print/            two STLs, one per printed part, laid flat for the bed
 tools/
   make_cut.py       the one-page A4 cut sheet
   make_revF.py      the geometry: layers, checks, template PDF, model data

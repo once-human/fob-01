@@ -6,8 +6,8 @@ tools/make_revF.py is the source of truth. It writes tools/revF_model.json (ever
 0.1 micron precision, the printed details, the watch numbers); this script only extrudes and dresses
 that data, so change the numbers at the top of make_revF.py and run blender/build.sh to rebuild.
 
-The model is the 3D-printed FOB-01: three parts, three colours (charcoal back shell, off-white front
-shell, orange ring face). The eleven paper/board layers it came from sit in an excluded collection
+The model is the 3D-printed FOB-01: two parts (charcoal back shell, off-white front shell), with the
+ring face painted orange. The eleven paper/board layers it came from sit in an excluded collection
 for reference.
 
 Units: 1 Blender unit = 1 mm. Stack coordinates match the generator: origin at the watch-pocket
@@ -255,12 +255,12 @@ def pla(name, hexcol, rough):
     return m
 
 
-M_PLA = {"charcoal": pla("PLA charcoal", "#2b2c30", 0.55), "offwhite": pla("PLA off-white", "#ece9e1", 0.5),
-         "orange": pla("PLA orange", "#ff5a1f", 0.5)}
+M_PLA = {"charcoal": pla("PLA charcoal", "#2b2c30", 0.55), "offwhite": pla("PLA off-white", "#ece9e1", 0.5)}
+M_PAINT = plain("Orange paint (ring face)", "#ff5a1f", rough=0.38)
 
 # ---------------------------------------------------------------- collections + rig
 C_FOB = collection("FOB-01 rev F · printed")
-C_PARTS = collection("3 printed parts", C_FOB)
+C_PARTS = collection("2 printed parts", C_FOB)
 C_PRINT = collection("Printed details (pad print / decal)", C_FOB)
 C_WATCH = collection("Watch (Fire-Boltt BSW051 + cover)", C_FOB)
 C_STUDIO = collection("Studio")
@@ -280,14 +280,14 @@ SPLIT = LAYER["L6"]["z"] + SHIFT               # colour line = the joint between
 RISE_TOP = LAYER["L7"]["z"] + SHIFT            # front shell's first 2 mm: 0.6 reveal + rises into the ring
 KEY_Z = (LAYER["L5"]["z"] + SHIFT, LAYER["L8"]["z"] + SHIFT)
 GROOVES = [(LAYER[n]["z"] + SHIFT, LAYER[n]["z"] + LAYER[n]["t"] + SHIFT) for n in ("L4", "L6", "L8")]
-SKIN_T = 0.8                                   # the orange ring face, an inlay in a 0.8 mm recess
+PAINT_T = 0.06                                 # orange paint on the ring face, masked with tape
 fb = D["fb"]
 CX, CY, CZ = (fb[0] + fb[2]) / 2, (fb[1] + fb[3]) / 2, TOTAL / 2
 HALF_H = (fb[3] - fb[1]) / 2
 X1 = D["body"]["x1"]
 
 rig = empty("FOB-01", C_FOB, size=30, kind="CIRCLE", rot=(0, 0, math.radians(ORBIT_START_DEG)))
-for key, val, desc in (("explode", 0.0, "Pull the three parts apart (0..1)"),
+for key, val, desc in (("explode", 0.0, "Pull the two shells, the NFC tag and the watch apart (0..1)"),
                        ("watch", 1.0, "Show the watch (1) or the empty case (0)"),
                        ("back", 0.0, "Turn to the back (0..1)")):
     rig[key] = val
@@ -446,22 +446,20 @@ wx0, wx1 = min(p[0] for p in win), max(p[0] for p in win)
 wy0, wy1 = min(p[1] for p in win), max(p[1] for p in win)
 in_window = lambda x, y: wx0 - 0.3 < x < wx1 + 0.3 and wy0 - 0.3 < y < wy1 + 0.3
 
-# back shell: ring through 0..RING_TOP, shoulders up to the split, NFC well, orange recess
+# back shell: ring through 0..RING_TOP, shoulders up to the split, NFC well
 back = prism("back shell", SO["full"], 0, SPLIT)
-cuts = cutters() + [prism("above the ring", SO["above_ring"], RING_TOP, SPLIT + 1),prism("nfc well", SO["nfc"], FLOOR - NFC_RECESS, FLOOR + 1),
-                    prism("ring face recess", SO["skin"], RING_TOP - SKIN_T, RING_TOP + 0.5)]
+cuts = cutters() + [prism("above the ring", SO["above_ring"], RING_TOP, SPLIT + 1),
+                    prism("nfc well", SO["nfc"], FLOOR - NFC_RECESS, FLOOR + 1)]
 back = boolean(back, cuts, "DIFFERENCE")
 # front shell: 0.6 reveal + ring rise for 2 mm, then the full body to the face, window through the lip
 front = prism("front shell", SO["rise"], SPLIT, RISE_TOP)
 front = boolean(front, [prism("front body", SO["body"], RISE_TOP - 0.01, TOTAL)], "UNION")
 front = boolean(front, cutters() + [prism("window", SO["window"], POCKET_TOP - 0.5, TOTAL + 1)], "DIFFERENCE")
-cap = prism("orange ring face", SO["skin_cap"], RING_TOP - SKIN_T, RING_TOP)   # 0.1 mm smaller all round: drops into its recess
 
 PARTS = []
 for ob, title, mat, k, job in (
         (back, "back shell · charcoal", "charcoal", -28.0, "floor, walls, the ring and its shoulders, NFC well, grip grooves, half the dish"),
-        (front, "front shell · off-white", "offwhite", 28.0, "window lip, the rest of the walls and the dish, the 0.6 colour reveal"),
-        (cap, "orange ring face", "orange", -14.0, "0.8 mm inlay on the ring face, where your finger hooks it")):
+        (front, "front shell · off-white", "offwhite", 28.0, "window lip, the rest of the walls and the dish, the 0.6 colour reveal")):
     for c_ in list(ob.users_collection):
         c_.objects.unlink(ob)
     C_PARTS.objects.link(ob)
@@ -475,6 +473,25 @@ for ob, title, mat, k, job in (
 n_back = round_edges(back, 0.0, 1.0)
 n_front = round_edges(front, TOTAL, 1.5, inner_weight=0.3, inner_test=in_window)
 bpy.data.collections.remove(C_TMP)
+paint = mesh_object("paint · orange ring face", curve_mesh("ring paint", rings_of(SO["skin"]), PAINT_T), C_PRINT, back,
+                    loc=(0, 0, RING_TOP), mat=M_PAINT)
+paint["job"] = "Orange paint where your finger hooks the ring. Mask the shoulders with tape, two thin coats. Not in the STL."
+
+# ---------------------------------------------------------------- the NFC tag: a 25 mm sticker in the 26 mm well on the floor
+# 0.8 mm of plastic behind it, the watch sitting on it in front: trapped, no extra part needed
+NFC = D["nfc"]
+TAG_D, TAG_T = 25.0, 0.3
+C_NFC = collection("NFC tag (NTAG215 sticker, 25 mm)", C_FOB)
+tag = empty("NFC tag", C_NFC, stack, loc=(NFC["c"][0], NFC["c"][1], FLOOR - NFC_RECESS), size=4)
+add_driver(tag, "location", 2, f"{FLOOR - NFC_RECESS:.2f} - e*14", rig, {"e": "explode"})
+M_TAG = plain("NFC sticker", "#f3f2ee", rough=0.45)
+M_COIL = plain("NFC antenna (copper)", "#b87333", rough=0.3, metal=1.0)
+mesh_object("nfc · sticker", curve_mesh("nfc sticker", [circle(0, 0, TAG_D / 2, 96)], TAG_T), C_NFC, tag, mat=M_TAG)
+mesh_object("nfc · chip", curve_mesh("nfc chip", [rrect(2.2, 2.2, 0.3, n=4)], 0.05), C_NFC, tag, loc=(0, -8.2, TAG_T), mat=M_COIL)
+for i in range(5):
+    r_ = 11.2 - 0.55 * i
+    mesh_object(f"nfc · coil {i + 1}", curve_mesh(f"coil{i}", [circle(0, 0, r_ + 0.15, 96), circle(0, 0, r_ - 0.15, 96)], 0.02),
+                C_NFC, tag, loc=(0, 0, TAG_T), mat=M_COIL)
 
 # ---------------------------------------------------------------- paper prototype, for reference only
 names = [l["name"] for l in D["layers"]]
@@ -723,8 +740,7 @@ for old in os.listdir(PRINT_DIR):
         os.remove(os.path.join(PRINT_DIR, old))
 print_report = []
 for ob, fname, flipit in ((back, "fob-01-revF-back-shell-charcoal.stl", False),
-                          (front, "fob-01-revF-front-shell-offwhite.stl", True),
-                          (cap, "fob-01-revF-ring-face-orange.stl", False)):
+                          (front, "fob-01-revF-front-shell-offwhite.stl", True)):
     path_ = os.path.join(PRINT_DIR, fname)
     vol, bad = write_stl(path_, ob, flip_face_down=flipit)
     print_report.append((ob.name, vol, bad, os.path.relpath(path_, ROOT)))
@@ -748,10 +764,11 @@ explode / watch / back sliders on the FOB-01 empty (Object properties > Custom P
 Watch + cover {W['w']:g} x {W['h']:g} x {W['t']:g} mm and the button height are ESTIMATES.
 Change them at the top of tools/make_revF.py and run blender/build.sh.
 
-Three printed parts, {TOTAL:g} mm thick (FDM, 0.2 mm layers):
+Two printed parts, {TOTAL:g} mm thick (FDM, 0.2 mm layers):
   back shell · charcoal     floor, ring, shoulders, NFC well     prints flat on its back
   front shell · off-white   window lip, upper walls, the dish    prints face down
-  orange ring face          {SKIN_T:g} mm inlay in the ring face            prints flat
+The ring face is painted orange (masked with tape), not printed. The 25 mm NFC sticker lies in the
+0.4 mm well on the floor: 0.8 mm of plastic behind it, the watch holding it down in front.
 STLs: blender/print/*.stl. The 11 cut layers of the paper prototype are in the excluded
 collection "Paper prototype"; tick it in the outliner to compare.
 """)

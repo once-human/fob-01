@@ -192,7 +192,7 @@ json.dump({"rev": "F",
                                                    tap_txt=TAP_TXT, tap_pt=6, sn_txt=SN_TXT, sn="SN 0001",
                                                    rev_txt=REV_TXT, rev="PROTO REV F", small_pt=4.5)},
            "solids": {"full": pj4(full), "body": pj4(body), "shoulder": pj4(L5_shape), "above_ring": pj4(full.buffer(1.0, join_style=2).difference(L5_shape)), "rise": pj4(with_ring(body_layer(0.6), ymax=T + 2.0)),
-                      "skin": pj4(byname_skin), "skin_cap": pj4(byname_skin.buffer(-0.1, join_style=2)), "pocket": pj4(pocket), "window": pj4(window), "ridge": pj4(ridge_cut(0)),
+                      "skin": pj4(byname_skin), "pocket": pj4(pocket), "window": pj4(window), "ridge": pj4(ridge_cut(0)),
                       "nfc": pj4(nfc_well), "dish": {n: dict(D=d, yp=y, z=next(l["z"] for l in L if l["name"] == n),
                                                           t=next(l["t"] for l in L if l["name"] == n)) for n, (d, y) in DISH.items()}},
            "checks": checks}, open("revF_model.json", "w"), indent=1)

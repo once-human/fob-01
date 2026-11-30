@@ -2,7 +2,7 @@
 
 1  Case            the empty case
 2  Case + watch    the watch inside, eyes on
-3  Parts           the three printed parts pulled apart, watch between them
+3  Parts           the two shells pulled apart, NFC tag and watch between them
 4  Back            flips it to the TAP mark, serial and revision
 
 Everything is driven by three numbers on the "FOB-01" empty (explode, watch, back),
@@ -65,7 +65,7 @@ class FOB_OT_view(bpy.types.Operator):
     view: bpy.props.EnumProperty(items=[
         ("case", "Case", "The case on its own"),
         ("watch", "Case + watch", "The watch inside, eyes on"),
-        ("layers", "Parts", "The three printed parts pulled apart, watch between them"),
+        ("layers", "Parts", "The two shells pulled apart, NFC tag and watch between them"),
         ("back", "Back", "Flip to the back"),
     ])
 
