@@ -26,7 +26,7 @@ Everything is cut by hand from printed templates: card, 2 mm mount board, and a 
 
 You need:
 
-- The two A4 cut sheets, `site/print/fob-01-revF-cut-sheets.pdf`: sheet 1 (the card layers, with the front and back faces already printed) on white card, sheet 2 (the six board layers) on plain paper glued onto mount board, top row charcoal and bottom row white. Each sheet is laid out in stacking order. The labelled cutting template, `site/print/fob-01-revF-template.pdf`, has the same parts with names and dimensions. Print at **100% / actual size**. Check that the 50 mm bar on the sheet really measures 50 mm.
+- The two A4 cut sheets, `site/print/fob-01-revF-cut-sheets.pdf`: sheet 1 (the card layers, with the front and back faces already printed) on white card, sheet 2 (the six board layers) on plain paper glued onto mount board, top row charcoal and bottom row white. Each sheet is laid out in stacking order. The labelled cutting template, `site/print/fob-01-revF-template.pdf`, has the same parts with names and dimensions. Print at **100% / actual size**. Check with a ruler that a part measures 49.9 mm across before cutting.
 - Charcoal card and off-white card, 250 to 300 gsm.
 - 2 mm mount board: three charcoal layers and three white.
 - A scrap of orange chart paper.
